@@ -1,0 +1,53 @@
+@page "/personagens/cadastro"
+@rendermode InteractiveServer
+@inject NOME-PROJETO.Services.PersonagemService PersonagemService
+@inject ILocalStorageService LocalStorage
+@inject NavigationManager Navigation
+@using NOME-PROJETO.Models
+@using Blazored.LocalStorage;
+@using RpgBlazor.Models.Enuns
+
+
+<EditForm Model="@personagem" OnValidSubmit="CadastrarPersonagem">
+<DataAnnotationsValidator />
+<ValidationSummary />
+<div class="mb-3">
+<label>Nome:</label>
+<InputText @bind-Value="personagem.Nome" class="form-control" />
+</div>
+<div class="mb-3">
+<label>Pontos de Vida:</label>
+<InputNumber @bind-Value="personagem.PontosVida" class="form-control" />
+</div>
+<div class="mb-3">
+<label>Classe:</label>
+<InputSelect @bind-Value="personagem.Classe" class="form-control">
+<option value="0">---Selecione---</option>
+@foreach (var item in Enum.GetValues(typeof(RpgBlazorTeste.Models.Enuns.ClasseEnum)))
+{
+<option value="@item">@item</option>
+}
+</InputSelect>
+</div>
+<button type="submit" class="btn btn-primary">Cadastrar</button>
+<a href="personagens/index" class="btn btn-warning">Retornar</a>
+</EditForm>
+
+
+
+@code {
+
+private PersonagemViewModel personagem = new ();
+
+private string mensagem = string.Empty;
+private string mensagemErro = string.Empty;
+
+
+
+
+
+
+
+
+}
+

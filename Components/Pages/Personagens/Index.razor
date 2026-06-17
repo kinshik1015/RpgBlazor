@@ -1,0 +1,285 @@
+@page "/personagens/index"
+@rendermode InteractiveServer
+
+@inject NOME_PROJETO.Services.PersonagemService PersonagemService
+@inject ILocalStorageService LocalStorage
+
+@using NOME_PROJETO.Models
+@using Blazored.LocalStorage
+@using RpgBlazor.Models.Enuns
+@using RpgBlazor.Services
+@using System.ComponentModel
+
+@if (!string.IsNullOrEmpty(mensagem))
+{
+    <p>@mensagem</p>
+}
+else if (!string.IsNullOrEmpty(mensagemErro))
+{
+    <p>@mensagemErro</p>
+}
+
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+Aula 17 - Projeto Front-end Blazor consumindo API – Parte 1: GetAll, Post e GetById
+1. Crie uma pasta chamada Enuns dentro da pasta Models
+2. Dentro da pasta Enuns recém-criada, crie uma classe chamada ClasseEnum. Após isso altere a palavra
+class por public enum. Dentro do corpo do enum programaremos os itens conforme abaixo
+3. Crie a classe PersonagemViewModel.cs dentro da pasta Models com as mesmas propriedades da classe
+Personagens do projeto de API. Comente as propriedades do tipo Usuario, Arma e
+List<PersonagemHabilidade>, além de adicionar o using para o enumeration (RpgBlazor.Models.Enuns).
+Remova as notações NotMapped e JsonIgonore que vierem na cópia. Resumindo as propriedades para
+este momento: Id, Nome, Forca, PontosVida, Defesa, Inteligencia, Classe, FotoPersonagem, Disputas,
+Vitorias e Derrotas.
+ Para o enum será necessário o using de RpgBlazor.Models.Enums
+4. Crie a classe PersonagemService.cs dentro da pasta Services, fazendo declaração do objeto HttpClient e
+iniciando-o no construtor
+ Não se esqueça de na classe Program.cs declarar esta classe de serviço
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+5. Volte na classe PersonagemService e crie o método GetAllAsync, adicionando os usings NOMEPROJETO.
+Models, System.Text.Json e System.Net.Http.Headers. Perceba que no método Get estamos
+passando o token como parâmetro do método e estamos inserindo-o no cabeçalho da requisição http.
+6. Clique com o direito na pasta Pages e crie uma pasta chamada Personagens. Após isso crie um arquivo
+chamado Index.razor. Realize a configuração da rota e renderização, a injeção das referências e os usings
+necessários, além das verificações para as mensagens.
+@page "/personagens/index"
+@rendermode InteractiveServer
+@inject NOME-PROJETO.Services.PersonagemService PersonagemService
+@inject ILocalStorageService LocalStorage
+@using NOME-PROJETO.Models
+@using Blazored.LocalStorage;
+@if (!string.IsNullOrEmpty(mensagem))
+{
+<div class="alert alert-success">@mensagem</div>
+}
+else if (!string.IsNullOrEmpty(mensagemErro))
+{
+<div class="alert alert-danger">@mensagemErro</div>
+}
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+7. Declare o espaço de código e dentro dele declare a lista de personagens e declare e inicialize as variáveis
+de mensagens. Após isso codifique o método que faz chamada para a classe de serviço e retorna a lista de
+personagens. Perceba que estamos recuperando o token do local storage para enviar ao método como
+parâmetro.
+8. O método programado na etapa anterior deve necessariamente ser chamado em um evento após o
+carregamento da página (OnAfterRenderAsync), pois para alcançar o Local Storage é usado Javascript que
+só fica disponível após a página carregar por completo. Quando queremos atualiza o front-end depois da
+chamada assíncrona, usamos o StateHasChange, dentro de um finally, instrução que roda independente
+do try ou catch ter sido executado.
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+9. Insira o bloco de layout da página antes do @code e execute para visualizar o resultado a página de
+personagens  /personagens/index
+<PageTitle>Personagens</PageTitle>
+<h1>Personagens</h1>
+<p>Listagem de Personagens</p>
+<NavLink class="btn btn-info" href="/personagens/cadastro">
+<i class="bi bi-plus-lg"></i> Novo
+</NavLink>
+@if (lista == null)
+{
+<p><em>Carregando...</em></p>
+}
+else
+{
+<table class="table">
+<thead>
+<tr>
+<th>Id</th>
+<th>Nome</th>
+<th>Classe</th>
+<th>Pontos Vida</th>
+<th>Disputas</th>
+<th>Vitórias</th>
+<th>Derrotas</th>
+</tr>
+</thead>
+<tbody>
+@foreach (var personagem in lista)
+{
+<tr>
+<td>@personagem.Id</td>
+<td>@personagem.Nome</td>
+<td>@personagem.Classe</td>
+<td>@personagem.PontosVida</td>
+<td>@personagem.Disputas</td>
+<td>@personagem.Vitorias</td>
+<td>@personagem.Derrotas</td>
+</tr>
+}
+</tbody>
+</table>
+}
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+10. Volte na classe PersonagemService e crie o método que vai adicionar um personagem. Seu funcionamento
+é parecido com o método que insere um usuário, pois observe que em caso de sucesso, lemos o id que foi
+gerado
+11. Clique com o botão direito na pasta Pages/Personagens, crie um arquivo chamado Cadastro.razor e realize
+a configuração da rota e renderização, a injeção das referências e os usings necessários, além das
+verificações para as mensagens.
+@page "/personagens/cadastro"
+@rendermode InteractiveServer
+@inject NOME-PROJETO.Services.PersonagemService PersonagemService
+@inject ILocalStorageService LocalStorage
+@inject NavigationManager Navigation
+@using NOME-PROJETO.Models
+@using Blazored.LocalStorage;
+12. Crie o bloco de código e declare as variáveis e objetos que vamos utilizar na página
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+13. Realize a programação do método que cadastra o personagem. Perceba que quando o cadastro for
+realizado com sucesso, haverá um redirecionamento para a página index, desta forma a listagem será
+recarregacada com o item recém-cadastrado presente.
+14. Insira o layout de cadastro antes do bloco de código, completando com os campos de Força, Defesa e
+Inteligência. Execute, faça o login e cadastre um personagem.
+<EditForm Model="@personagem" OnValidSubmit="CadastrarPersonagem">
+<DataAnnotationsValidator />
+<ValidationSummary />
+<div class="mb-3">
+<label>Nome:</label>
+<InputText @bind-Value="personagem.Nome" class="form-control" />
+</div>
+<div class="mb-3">
+<label>Pontos de Vida:</label>
+<InputNumber @bind-Value="personagem.PontosVida" class="form-control" />
+</div>
+<div class="mb-3">
+<label>Classe:</label>
+<InputSelect @bind-Value="personagem.Classe" class="form-control">
+<option value="0">---Selecione---</option>
+@foreach (var item in Enum.GetValues(typeof(RpgBlazorTeste.Models.Enuns.ClasseEnum)))
+{
+<option value="@item">@item</option>
+}
+</InputSelect>
+</div>
+<button type="submit" class="btn btn-primary">Cadastrar</button>
+<a href="personagens/index" class="btn btn-warning">Retornar</a>
+</EditForm>
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+15. Abra a classe PersonagemService e crie o método busca um personagem pelo id. Perceba que estamos
+recebendo como parâmetro além do token, também o id para concatenar no endereço da requisição.
+16. Volte para o arquivo Cadastro.razor e altere a rota da página de cadastro para que aceite um parâmetro
+que possa ser nulo
+17. Adicione no bloco de código a propriedade que representará este parâmetro
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+18. Sobrescreva o método OnAfterPreRenderAsync carregando um personagem caso o Id seja válido
+19. Em Index.razor faça refererência no topo do arquivo para aceitar navegação  @inject
+NavigationManager Navigation
+20. Crie um método que receba um Id e redirecione para o cadastro. Este Id será o clicado na tabela
+21. Adicione uma coluna de Ações na tabela  <th>Ações</th> e adicione o botão de edição
+<td>
+<button class="btn btn-warning btn-sm" @onclick="() => EditarPersonagem(personagem.Id)">
+<i class="bi bi-pencil"></i> Editar
+</button>
+</td>
+22. Abra o arquivo App.razor e adicione a referência para usarmos ícone do bootstrap
+<link rel="stylesheet"
+href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+ Teste para confirmar o carregamento da página de cadastro após clicar na listagem
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+Projeto Front-end Blazor consumindo API – Parte 2: Put e Delete
+Concluiremos os procedimentos para que o projeto possa consumir todos os métodos CRUD da API.
+1. Abra a classe PersonagemService e crie o método Get com o nome EditAsync. Perceba que neste caso
+retornamos o número de linhas afetadas no banco de dados que a API proverá e não precisaremos
+deserializar nenhum objeto de retorno.
+2. Crie também o método DeleteAsync. Perceba que neste caso passamos um id ao invés do objeto e como
+não temos objeto não precisamos serializar o conteúdo
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+3. Abra o arquivo Cadastro.razor e faça alguns ajustes para compatibilizar a página tanto para a operação de
+cadastro, quanto para a operação de atualização.
+ Quando o id do personagem for diferente de zero, o título da página será “Editar Personagem”
+ Faça a inclusão de um campo de Id antes do nome que será somente leitura e só vai aparecer quando o
+id também for diferente de zero.
+@if(personagem.Id != 0)
+{
+<div class="mb-3">
+<label>Id:</label>
+<InputNumber @bind-Value="personagem.Id" readonly="readonly" class="form-control input-readonly" />
+</div>
+}
+ Troque a informação do botão de submit utilizando a mesma lógica dos itens anteriores
+4. Faça injeção @inject IJSRuntime JS para no topo da página para usar Javascript
+5. Altere no bloco de código o método CadastrarPersonagem para aceitar as duas operações. Teste
+atualizando um personagem
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+6. Abra a página Index.razor e faça a injeção para o uso de Javascript  @inject IJSRuntime JS
+7. No bloco de código crie o método para acionar a remoção de um personagem. Observe que estamos
+fazendo uma chamada de um Javascript para confirmar a remoção.
+8. Insira na table o botão para exclusão do personagem
+<button class="btn btn-danger btn-sm" @onclick="() => ExcluirPersonagem(personagem.Id)">
+<i class="bi bi-trash"></i> Excluir
+</button>
+9. Adicional: Crie uma pasta Extensions e dentro dela crie a classe EnumExtensions. Deixe a classe pública
+e estática e programe o método GetDisplayName. Usings necessários: System.Reflection e
+System.ComponentModel.DataAnnotations
+10. Abra a página Cadastro.razor, faça o using da pasta Extensions  @using NOME-PROJETO.Extensions e
+modifique o foreach da caixa de seleção.
+@foreach (var item in Enum.GetValues(typeof(RpgBlazorTeste.Models.Enuns.ClasseEnum))
+.Cast<RpgBlazorTeste.Models.Enuns.ClasseEnum>())
+{
+<option value="@item">@item.GetDisplayName()</option>
+}
+DESENVOLVIMENTO DE SISTEMAS – 2026/1
+Luiz Fernando Souza
+____________________________________________________________________________________________________
+11. Abra o enum ClasseEnum e coloque notações acima de cada item conforme o modelo:
+[Display(Name = "🛡 Cavaleiro")]
+[Display(Name = "🔮 Mago")]
+[Display(Name = "⛪ Clérigo")]
+ Para que fique assim:
+Obs: Exigirá o using System.ComponentModel.DataAnnotations
+ O resultado será a caixa de seleção sendo exibida desta maneira:
+
+
+@code {
+
+    private List<PersonagemViewModel> lista = new();
+    private string mensagem = string.Empty;
+    private string mensagemErro = string.Empty;
+
+    private async Task CarregarPersonagens()
+    {
+        var token = await LocalStorage.GetItemAsync<string>("UsuarioToken");
+
+        lista = await PersonagemService.GetAllAsync(token);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        try
+        {
+            if (firstRender)
+            {
+                await CarregarPersonagens();
+            }
+        }
+        catch (Exception ex)
+        {
+            mensagemErro = ex.Message;
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+} 
